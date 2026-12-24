@@ -1,0 +1,211 @@
+diff --git a/ext_components/cp0_lvgl/include/settings_fonts.hpp b/ext_components/cp0_lvgl/include/settings_fonts.hpp
+index b3b04dd..e583967 100644
+--- a/ext_components/cp0_lvgl/include/settings_fonts.hpp
++++ b/ext_components/cp0_lvgl/include/settings_fonts.hpp
+@@ -10,12 +10,6 @@
+ 
+ namespace settings_fonts {
+ 
+-inline const lv_font_t *sans(uint16_t size,
+-                             lv_freetype_font_style_t style = LV_FREETYPE_FONT_STYLE_NORMAL)
+-{
+-    return cp0_fonts().get("DejaVuSans.ttf", size, style);
+-}
+-
+ inline const lv_font_t *serif(uint16_t size,
+                               lv_freetype_font_style_t style = LV_FREETYPE_FONT_STYLE_NORMAL)
+ {
+@@ -51,6 +45,12 @@ inline const lv_font_t *cjk_sans(uint16_t size,
+     return cjk("NotoSansCJK-Regular.ttf", "DejaVuSans.ttf", size, style);
+ }
+ 
++inline const lv_font_t *sans(uint16_t size,
++                             lv_freetype_font_style_t style = LV_FREETYPE_FONT_STYLE_NORMAL)
++{
++    return cjk_sans(size, style);
++}
++
+ inline const lv_font_t *cjk_serif(uint16_t size,
+                                   lv_freetype_font_style_t style = LV_FREETYPE_FONT_STYLE_NORMAL)
+ {
+diff --git a/projects/APPLaunch/main/ui/settings/lvgl_components.hpp b/projects/APPLaunch/main/ui/settings/lvgl_components.hpp
+index 702effe..ee88c63 100644
+--- a/projects/APPLaunch/main/ui/settings/lvgl_components.hpp
++++ b/projects/APPLaunch/main/ui/settings/lvgl_components.hpp
+@@ -7,6 +7,7 @@
+ #pragma once
+ 
+ #include "lvgl/lvgl.h"
++#include "../ui_i18n_zh.hpp"
+ #include <algorithm>
+ #include <atomic>
+ #include <chrono>
+@@ -8449,7 +8450,7 @@ protected:
+                 lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+ 
+                 lv_obj_t *label = lv_label_create(row);
+-                if (label) lv_label_set_text(label, it->label.c_str());
++                if (label) lv_label_set_text(label, launcher_zh::tr_string(it->label).c_str());
+             }
+             item_count_ = static_cast<uint32_t>(value_rows_.size());
+         }
+diff --git a/projects/APPLaunch/main/ui/settings/settings_menu_roller.hpp b/projects/APPLaunch/main/ui/settings/settings_menu_roller.hpp
+index 8e62398..4406eba 100644
+--- a/projects/APPLaunch/main/ui/settings/settings_menu_roller.hpp
++++ b/projects/APPLaunch/main/ui/settings/settings_menu_roller.hpp
+@@ -18,6 +18,7 @@
+ #include "lvgl_components.hpp"
+ #undef LVGL_COMPONENTS_ROLLER1_ONLY
+ #include "settings_tree_types.hpp"
++#include "../ui_i18n_zh.hpp"
+ 
+ /**
+  * Top-level scrolling selector for the settings page.
+@@ -233,7 +234,7 @@ public:
+              ++node, ++container) {
+             lv_obj_t *item_container = *container;
+             lv_obj_t *label = item_container ? lv_obj_get_child(item_container, 0) : nullptr;
+-            if (label) lv_label_set_text(label, node->label.c_str());
++            if (label) lv_label_set_text(label, launcher_zh::tr_string(node->label).c_str());
+         }
+ 
+         if (self->ComponensObj && group) {
+@@ -532,7 +533,7 @@ public:
+             lv_obj_remove_flag(item_container, LV_OBJ_FLAG_CLICKABLE);
+             lv_obj_remove_flag(item_container, LV_OBJ_FLAG_SCROLLABLE);
+             lv_obj_t *label = lv_label_create(item_container);
+-            lv_label_set_text(label, it->label.c_str());
++            lv_label_set_text(label, launcher_zh::tr_string(it->label).c_str());
+         }
+ 
+         // Use the number of successfully created entry containers as the selectable item count.
+diff --git a/projects/APPLaunch/main/ui/settings/settings_page.cpp b/projects/APPLaunch/main/ui/settings/settings_page.cpp
+index 5df58a0..047710b 100644
+--- a/projects/APPLaunch/main/ui/settings/settings_page.cpp
++++ b/projects/APPLaunch/main/ui/settings/settings_page.cpp
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "settings_page.hpp"
++#include "../ui_i18n_zh.hpp"
+ 
+ #include "cp0_lvgl_app.h"
+ #include "hal_lvgl_bsp.h"
+@@ -864,7 +865,7 @@ void UISettingTreePage::LoadNextPage()
+ 
+ UISettingTreePage::UISettingTreePage() : AppPage()
+ {
+-    set_page_title("Settings");
++    set_page_title(launcher_zh::tr_cstr("Settings"));
+     lv_obj_set_style_bg_color(screen(), lv_color_black(), LV_PART_MAIN);
+     create_page_detail();
+     LoadNextPage();
+diff --git a/projects/APPLaunch/main/ui/settings/settings_submenu_page.cpp b/projects/APPLaunch/main/ui/settings/settings_submenu_page.cpp
+index 1304467..d9ab293 100644
+--- a/projects/APPLaunch/main/ui/settings/settings_submenu_page.cpp
++++ b/projects/APPLaunch/main/ui/settings/settings_submenu_page.cpp
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "settings_submenu_page.hpp"
++#include "../ui_i18n_zh.hpp"
+ 
+ #include <exception>
+ #include <utility>
+@@ -173,7 +174,7 @@ void LvSettingRollerPage2::style_label(lv_obj_t *label, int distance, bool compa
+ void LvSettingRollerPage2::set_status_hint(const char *text, uint32_t color)
+ {
+     if (!hint_) return;
+-    lv_label_set_text(hint_, text ? text : "");
++    lv_label_set_text(hint_, launcher_zh::tr_cstr(text ? text : ""));
+     lv_obj_set_style_text_color(hint_, lv_color_hex(color), LV_PART_MAIN);
+     lv_obj_update_layout(hint_);
+     // Record the right-aligned target directly instead of reading it back with
+@@ -737,7 +738,7 @@ void LvSettingRollerPage2::finish_page3_transition(bool entering)
+     for (auto node = parent_node_.begin(); node != parent_node_.end(); ++node, ++row_index) {
+         lv_obj_t *container = ComponensObj ? lv_obj_get_child(ComponensObj, row_index) : nullptr;
+         lv_obj_t *label = container ? lv_obj_get_child(container, 0) : nullptr;
+-        if (label) lv_label_set_text(label, node->label.c_str());
++        if (label) lv_label_set_text(label, launcher_zh::tr_string(node->label).c_str());
+     }
+     for (auto it = parent_node_.begin(); it != parent_node_.end(); ++it) {
+         if (!it->icon_enabled) continue;
+@@ -897,7 +898,7 @@ void LvSettingRollerPage2::create_ui(lv_obj_t *parent)
+         lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+ 
+         lv_obj_t *label = lv_label_create(row);
+-        if (label) lv_label_set_text(label, it->label.c_str());
++        if (label) lv_label_set_text(label, launcher_zh::tr_string(it->label).c_str());
+ 
+         if (it->icon_enabled) {
+             lv_obj_t *status_icon = lv_img_create(row);
+@@ -931,7 +932,7 @@ void LvSettingRollerPage2::create_ui(lv_obj_t *parent)
+ 
+     hint_ = lv_label_create(utility_obj_);
+     if (hint_) {
+-        lv_label_set_text(hint_, "ok:enter");
++        lv_label_set_text(hint_, launcher_zh::tr_cstr("ok:enter"));
+         lv_obj_set_style_text_color(hint_, lv_color_hex(0x00CC66), LV_PART_MAIN);
+         lv_obj_set_style_text_font(hint_, settings_fonts::sans(16, LV_FREETYPE_FONT_STYLE_BOLD),
+                                    LV_PART_MAIN);
+diff --git a/projects/APPLaunch/main/ui/ui_launch_page.cpp b/projects/APPLaunch/main/ui/ui_launch_page.cpp
+index f5f6036..8d7bcd8 100644
+--- a/projects/APPLaunch/main/ui/ui_launch_page.cpp
++++ b/projects/APPLaunch/main/ui/ui_launch_page.cpp
+@@ -10,6 +10,7 @@
+ 
+ #include "animation/ui_launcher_animation.h"
+ #include "animation/launcher_carousel_layout.h"
++#include "ui_i18n_zh.hpp"
+ 
+ #include <algorithm>
+ 
+@@ -287,7 +288,7 @@ void UILaunchPage::fill_right_entering_slot(lv_obj_t *panel, lv_obj_t *label)
+ 
+     launch_->select_next_app();
+     if (const app *item = launch_->carousel_slot_app(kCardFarRight))
+-        update_carousel_item(panel, label, item->Name.c_str(), item->Icon);
++        update_carousel_item(panel, label, launcher_zh::tr_cstr(item->Name.c_str()), item->Icon);
+ }
+ 
+ void UILaunchPage::fill_left_entering_slot(lv_obj_t *panel, lv_obj_t *label)
+@@ -297,7 +298,7 @@ void UILaunchPage::fill_left_entering_slot(lv_obj_t *panel, lv_obj_t *label)
+ 
+     launch_->select_previous_app();
+     if (const app *item = launch_->carousel_slot_app(kCardFarLeft))
+-        update_carousel_item(panel, label, item->Name.c_str(), item->Icon);
++        update_carousel_item(panel, label, launcher_zh::tr_cstr(item->Name.c_str()), item->Icon);
+ }
+ 
+ void UILaunchPage::refresh_carousel()
+@@ -309,7 +310,7 @@ void UILaunchPage::refresh_carousel()
+ 
+     for (size_t slot = 0; slot < launcher_carousel_layout::kPanelCount; ++slot) {
+         if (const app *item = launch_->carousel_slot_app(slot))
+-            update_carousel_slot(slot, item->Name.c_str(), item->Icon);
++            update_carousel_slot(slot, launcher_zh::tr_cstr(item->Name.c_str()), item->Icon);
+         else
+             update_carousel_slot(slot, "", {});
+     }
+diff --git a/projects/APPLaunch/main/ui/ui_launch_page_carousel_view.cpp b/projects/APPLaunch/main/ui/ui_launch_page_carousel_view.cpp
+index 1205cb7..2023ac0 100644
+--- a/projects/APPLaunch/main/ui/ui_launch_page_carousel_view.cpp
++++ b/projects/APPLaunch/main/ui/ui_launch_page_carousel_view.cpp
+@@ -45,12 +45,15 @@ const lv_font_t *launcher_ui::carousel_title_font()
+     // resolvable as a font resource and its face 0 is the Japanese variant).
+     auto &fonts = launcher_fonts();
+     constexpr auto render = LV_FREETYPE_FONT_RENDER_MODE_BITMAP;
++    const lv_font_t *bitmap = fonts.fallback(16);
+     lv_font_t *alibaba = fonts.get("AlibabaPuHuiTi-3-55-Regular.ttf", 16,
+                                    LV_FREETYPE_FONT_STYLE_NORMAL, render);
+     lv_font_t *cjk = fonts.get("NotoSansCJK-Regular.ttf", 16,
+-                               LV_FREETYPE_FONT_STYLE_NORMAL, render, alibaba);
++                               LV_FREETYPE_FONT_STYLE_NORMAL, render,
++                               alibaba == bitmap ? nullptr : alibaba);
++    const lv_font_t *cjk_fallback = (cjk == bitmap) ? alibaba : cjk;
+     return fonts.get("Montserrat-Bold.ttf", 16, LV_FREETYPE_FONT_STYLE_BOLD, render,
+-                     latin_bitmap_with_fallback(cjk));
++                     latin_bitmap_with_fallback(cjk_fallback));
+ }
+ 
+ namespace {
