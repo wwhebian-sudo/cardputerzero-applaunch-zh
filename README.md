@@ -1,3 +1,15 @@
+<!-- en-overview-added -->
+> **English Overview** · *Full Chinese documentation is preserved below.*
+
+# cardputerzero-applaunch-zh
+
+Simplified Chinese localization patch and CJK font fallback fix for **M5Stack CardputerZero** APPLaunch.
+
+- **Hardware / Platform**: M5Stack CardputerZero (ARM64 Linux)
+- **Author**: [Hebian (`wwhebian-sudo`)](https://github.com/wwhebian-sudo)
+
+---
+
 # CardputerZero APPLaunch 简体中文汉化补丁
 
 基于 [CardputerZero/launcher](https://github.com/CardputerZero/launcher)（MIT License）制作的 **APPLaunch 简体中文显示层汉化补丁**。
